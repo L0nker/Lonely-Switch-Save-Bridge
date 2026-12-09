@@ -8,34 +8,48 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from lonely_switch_save_bridge import (  # noqa: E402
-    REQUIRED_FILES, SOURCE_TITLE_ID, ConversionError,
-    build_conversion, read_fritchii_source, read_jksv_template,
+    ConversionError,
+    build_conversion,
+    read_jksv_reference,
+    read_switch2_source,
 )
 
 
-class ConversionTests(unittest.TestCase):
+class GenericSaveTransferTests(unittest.TestCase):
     def make_inputs(self, root):
-        source_zip = root / "source.zip"
-        template_zip = root / "template.zip"
-        payload = {name: b"TEST:" + name.encode() for name in REQUIRED_FILES}
+        source_zip = root / "switch2-export.zip"
+        reference_zip = root / "JKSV" / "MarioTennis" / "Switch1-reference.zip"
+        reference_zip.parent.mkdir(parents=True)
+        payload = {
+            "system.dat": b"SYSTEM-SWITCH2",
+            "slot/000.bin": b"SAVE-SWITCH2",
+            "slot/settings/config.dat": b"CONFIG-SWITCH2",
+        }
         with zipfile.ZipFile(source_zip, "w") as archive:
-            prefix = "profile/" + SOURCE_TITLE_ID + "/"
             for name, data in payload.items():
-                archive.writestr(prefix + name, data)
-        meta = b"JKSV" + bytes(range(32))
-        with zipfile.ZipFile(template_zip, "w") as archive:
-            for name in REQUIRED_FILES:
-                archive.writestr("reference/" + name, b"blank")
-            archive.writestr("reference/.nx_save_meta.bin", meta)
-        return source_zip, template_zip, payload, meta
+                archive.writestr("export/01004065f04fc000/" + name, data)
 
-    def test_builds_folder_and_zip(self):
+        meta = b"JKSV" + bytes(range(32))
+        with zipfile.ZipFile(reference_zip, "w") as archive:
+            archive.writestr("MarioTennis/Reference/.nx_save_meta.bin", meta)
+            archive.writestr("MarioTennis/Reference/system.dat", b"SYSTEM-SWITCH1")
+            archive.writestr("MarioTennis/Reference/slot/000.bin", b"SAVE-SWITCH1")
+            archive.writestr("MarioTennis/Reference/slot/settings/config.dat", b"CONFIG-SWITCH1")
+        return source_zip, reference_zip, payload, meta
+
+    def test_transfers_generic_save_and_reuses_switch1_metadata(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            source_zip, template_zip, payload, meta = self.make_inputs(root)
-            source = read_fritchii_source(source_zip)
-            reference = read_jksv_template(template_zip)
-            folder, archive, report = build_conversion(source, reference, root / "out", "Pokopia-Test")
+            source_zip, reference_zip, payload, meta = self.make_inputs(root)
+            reference = read_jksv_reference(reference_zip)
+            source = read_switch2_source(source_zip, reference)
+
+            self.assertEqual(reference.game_folder, "MarioTennis")
+            self.assertEqual(source.matched_files, 3)
+            folder, archive, report = build_conversion(
+                source, reference, root / "out", "Save-Transferido"
+            )
+
             self.assertEqual((folder / ".nx_save_meta.bin").read_bytes(), meta)
             for name, data in payload.items():
                 self.assertEqual((folder / name).read_bytes(), data)
@@ -43,25 +57,55 @@ class ConversionTests(unittest.TestCase):
                 self.assertEqual(zipped.read(".nx_save_meta.bin"), meta)
                 for name, data in payload.items():
                     self.assertEqual(zipped.read(name), data)
+            self.assertEqual(folder.parent, root / "out" / "JKSV" / "MarioTennis")
             self.assertTrue(report.exists())
 
-    def test_rejects_missing_meta(self):
+    def test_rejects_reference_without_jksv_metadata(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "bad.zip"
             with zipfile.ZipFile(path, "w") as archive:
-                archive.writestr("B00/CMNDAT.BIN", b"x")
+                archive.writestr("reference/save.dat", b"x")
             with self.assertRaises(ConversionError):
-                read_jksv_template(path)
+                read_jksv_reference(path)
+
+    def test_rejects_reference_without_save_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "empty.zip"
+            with zipfile.ZipFile(path, "w") as archive:
+                archive.writestr(".nx_save_meta.bin", b"JKSV" + bytes(8))
+            with self.assertRaises(ConversionError):
+                read_jksv_reference(path)
+
+    def test_rejects_different_save_structures(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source_zip, reference_zip, _, _ = self.make_inputs(root)
+            reference = read_jksv_reference(reference_zip)
+            unrelated = root / "unrelated.zip"
+            with zipfile.ZipFile(unrelated, "w") as archive:
+                archive.writestr("save/another-game/main.dat", b"not the same save")
+            with self.assertRaises(ConversionError):
+                read_switch2_source(unrelated, reference)
 
     def test_refuses_overwrite(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            source_zip, template_zip, _, _ = self.make_inputs(root)
-            source = read_fritchii_source(source_zip)
-            reference = read_jksv_template(template_zip)
+            source_zip, reference_zip, _, _ = self.make_inputs(root)
+            reference = read_jksv_reference(reference_zip)
+            source = read_switch2_source(source_zip, reference)
             build_conversion(source, reference, root / "out", "Same")
             with self.assertRaises(ConversionError):
                 build_conversion(source, reference, root / "out", "Same")
+
+    def test_rejects_zip_path_traversal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source_zip, reference_zip, _, _ = self.make_inputs(root)
+            with zipfile.ZipFile(source_zip, "a") as archive:
+                archive.writestr("../outside.dat", b"unsafe")
+            reference = read_jksv_reference(reference_zip)
+            with self.assertRaises(ConversionError):
+                read_switch2_source(source_zip, reference)
 
 
 if __name__ == "__main__":
