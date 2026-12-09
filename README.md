@@ -1,169 +1,165 @@
 # Lonely Switch Save Bridge
 
-Ferramenta gráfica para preparar a transferência de saves de jogos do **Nintendo Switch 2 para o Nintendo Switch 1**, gerando um backup que pode ser restaurado pelo **JKSV**.
+**A portable desktop utility for preparing Nintendo Switch 2 save data for restoration on Nintendo Switch 1 through JKSV.**
 
-O app não pede que você escolha o jogo. Basta informar os dois arquivos ou pastas:
+Lonely Switch Save Bridge compares a save exported from Nintendo Switch 2 with a JKSV reference backup created on Nintendo Switch 1. It automatically detects the matching file structure, reuses the Switch 1 JKSV metadata, and prepares a new backup containing the Switch 2 save files.
 
-1. **Save de origem:** save exportado do Switch 2.
-2. **Save de referência:** backup JKSV do mesmo jogo, criado no Switch 1 com Ounce2NX.
+**No game selection is required.** Select the source save and the JKSV reference backup for the same game. The application handles the structure matching automatically.
 
-O programa identifica automaticamente a estrutura de arquivos em comum, utiliza o metadado JKSV do Switch 1 e prepara o backup com os dados do Switch 2.
+> [!IMPORTANT]
+> This is a structural save-packaging tool, not a save decryptor or a universal save-format converter. A transfer is only possible when the exported Switch 2 files have a compatible structure with the Switch 1 reference backup. Game availability in Ounce2NX does not by itself guarantee that a Switch 2 save can be exported or transferred.
 
-> **Importante:** a transferência genérica depende de os arquivos internos do save terem caminhos compatíveis entre a origem e o destino. O app não descriptografa nem converte formatos proprietários. A presença de um jogo no Ounce2NX não garante, por si só, que exista uma ferramenta de exportação do save do Switch 2 ou que a migração tenha sido validada para aquele jogo.
+## Features
 
-## O que faz
+- Supports source saves provided as ZIP archives or extracted folders.
+- Supports JKSV reference backups provided as ZIP archives or extracted folders.
+- Automatically locates the JKSV metadata file in the Switch 1 reference backup.
+- Detects the source save root by comparing relative file paths.
+- Copies source save files without changing their contents.
+- Reuses the JKSV metadata from the Switch 1 reference backup.
+- Creates both a JKSV folder backup and an equivalent ZIP archive.
+- Generates a SHA-256 integrity report.
+- Infers the destination game folder from the selected JKSV backup location when possible.
+- Processes save data locally. No save files are uploaded to a server.
 
-- Lê um ZIP ou uma pasta extraída do save do Switch 2.
-- Lê um ZIP ou uma pasta de backup do JKSV feito no Switch 1.
-- Localiza automaticamente o arquivo de metadados JKSV do backup de referência.
-- Detecta automaticamente a raiz do save do Switch 2 comparando os caminhos dos arquivos com os do backup de referência.
-- Copia os arquivos da origem sem alterar seus bytes.
-- Reutiliza os metadados JKSV do Switch 1.
-- Gera um backup em formato de pasta e outro em ZIP.
-- Cria um relatório de integridade com hashes SHA-256.
-- Identifica a pasta de destino do jogo pelo caminho do backup JKSV, quando disponível.
+## Portable downloads
 
-Todo o processamento ocorre localmente. Nenhum save é enviado para servidores.
+You do **not** need to install Python, Tkinter, or Python packages to use the application. Download the ready-to-run build for your operating system.
 
-## Jogos no Ounce2NX
+Open the [Portable Application workflow](https://github.com/L0nker/Lonely-Switch-Save-Bridge/actions/workflows/build-app.yml), select the latest successful run, and download the appropriate file from its **Artifacts** section.
 
-O Ounce2NX mantém perfis de jogos que podem ser executados no Switch 1. Na lista publicada pelo projeto consultado:
-
-| Jogo | Situação informada pelo Ounce2NX |
-|---|---|
-| Pokopia | Perfil disponível |
-| Mario Tennis Fever | Perfil disponível |
-| Fast Fusion | Em desenvolvimento |
-
-A lista pode mudar. Consulte a [página oficial do Ounce2NX](https://github.com/traumzip/Ounce2NX) para verificar os perfis atuais.
-
-O Lonely Switch Save Bridge não mantém uma lista fixa de jogos nem exige seleção manual. Ele trabalha com a estrutura real dos dois saves. Para uma transferência funcionar, é necessário que:
-
-- o jogo esteja instalado e tenha criado um save inicial no Switch 1 por meio do Ounce2NX;
-- exista um backup JKSV desse save no Switch 1;
-- o save do Switch 2 tenha sido exportado por uma ferramenta que disponibilize seus arquivos;
-- a estrutura de arquivos da origem seja compatível com a estrutura do backup de referência.
-
-No Pokopia, o fluxo de origem pode usar um ZIP ou pasta exportada pelo Fritchii. Para outros jogos, use uma ferramenta de exportação compatível com o respectivo jogo. O Fritchii não deve ser presumido como exportador universal.
-
-## Requisitos para quem vai usar
-
-- Windows 10/11 ou Linux x86_64 com ambiente gráfico.
-- Save exportado do Switch 2 em ZIP ou pasta.
-- Backup de referência do mesmo jogo, criado pelo JKSV no Switch 1.
-
-**Não é necessário instalar Python ou Tkinter.** Baixe o pacote pronto na página de [Aplicativo portátil](https://github.com/L0nker/Lonely-Switch-Save-Bridge/actions/workflows/build-app.yml), abra a execução mais recente concluída com sucesso e escolha o artefato do seu sistema na seção **Artifacts**. Os pacotes incluem o runtime e os componentes necessários do aplicativo.
-
-O pacote Linux é produzido como AppImage para x86_64. Como qualquer aplicativo gráfico Linux, ele ainda depende das bibliotecas gráficas básicas disponibilizadas pelo sistema.
-
-## Preparar o Switch 1
-
-Faça este procedimento para cada jogo que deseja receber:
-
-1. Instale e configure o jogo no Switch 1 conforme as instruções do Ounce2NX.
-2. Inicie o jogo uma vez para criar o save inicial.
-3. Feche o jogo completamente.
-4. Abra o JKSV e crie um backup do save desse jogo.
-5. Copie o backup para o computador.
-
-Use o backup de referência do mesmo jogo e usuário no qual o save será restaurado. Não use o backup de referência de outro jogo. Faça também uma cópia de segurança de qualquer progresso existente antes de restaurar.
-
-## Instalação e execução
+| Platform | Artifact | How to run |
+|---|---|---|
+| Windows 10/11 (x64) | \`Lonely-Switch-Save-Bridge-Windows\` | Extract the ZIP and double-click \`LonelySwitchSaveBridge.exe\`. |
+| Linux (x86_64) | \`Lonely-Switch-Save-Bridge-Linux\` | Extract the ZIP, then run the AppImage. |
 
 ### Windows
 
-1. Instale Python 3.10+ em https://www.python.org/downloads/.
-2. Durante a instalação, habilite **Add Python to PATH**.
-3. Extraia o repositório.
-4. Execute o arquivo INICIAR-WINDOWS.bat.
+1. Download the \`Lonely-Switch-Save-Bridge-Windows\` artifact.
+2. Extract the downloaded ZIP archive.
+3. Double-click \`LonelySwitchSaveBridge.exe\`.
 
-### Debian, Ubuntu e Linux Mint
+No Python installation or terminal commands are required.
 
-\`\`\`bash
-sudo apt update
-sudo apt install python3 python3-tk
-\`\`\`
+### Linux
 
-Depois, na pasta do projeto:
+1. Download the \`Lonely-Switch-Save-Bridge-Linux\` artifact.
+2. Extract the downloaded ZIP archive.
+3. Make the AppImage executable and launch it:
 
 \`\`\`bash
-chmod +x iniciar-linux.sh
-./iniciar-linux.sh
+chmod +x Lonely-Switch-Save-Bridge-x86_64.AppImage
+./Lonely-Switch-Save-Bridge-x86_64.AppImage
 \`\`\`
 
-Também é possível executar diretamente:
+The artifact also includes a portable \`.tar.gz\` build as an alternative if AppImage/FUSE is unavailable. Extract it and run \`LonelySwitchSaveBridge/LonelySwitchSaveBridge\`.
 
-\`\`\`bash
-python3 lonely_switch_save_bridge.py
-\`\`\`
+The Linux AppImage targets x86_64. As with other Linux desktop applications, the host system must provide the basic graphical libraries required by the desktop environment.
 
-## Preparar a transferência
+> [!NOTE]
+> GitHub Actions artifacts are temporary downloads and expire according to the repository's artifact retention period. Versioned GitHub Releases are the intended place for permanent downloads when a release is published.
 
-1. Em **Save de origem • Switch 2**, selecione o ZIP ou a pasta exportada do Switch 2.
-2. Em **Save de referência • Switch 1 / JKSV**, selecione o ZIP ou a pasta do backup criado no Switch 1 para o mesmo jogo.
-3. Escolha a pasta de saída.
-4. Defina o nome do backup.
-5. Clique em **Analisar e preparar backup**.
-6. Confira o log e o relatório SHA-256.
+## Supported games and Ounce2NX
 
-Não é necessário selecionar o jogo. O programa procura automaticamente o arquivo de metadados JKSV no backup do Switch 1 e compara os caminhos dos arquivos para localizar a raiz do save do Switch 2.
+Lonely Switch Save Bridge does not contain a hard-coded game catalog and does not ask the user to select a game. It works from the actual file structures supplied by the user.
 
-A operação é interrompida quando os metadados JKSV não são válidos, quando o backup de referência não contém arquivos de save ou quando as duas estruturas não têm correspondência suficiente. Se houver mais de um save de origem com a mesma estrutura, mas com dados diferentes, a operação também é interrompida para evitar escolher o perfil errado.
+The [Ounce2NX project](https://github.com/traumzip/Ounce2NX) maintains game profiles for running supported games on Switch 1. Check that repository for its current compatibility list and status.
 
-## Resultado e restauração
+For a transfer, all of the following are required:
 
-O resultado contém uma pasta de backup e um ZIP equivalente. A pasta do jogo é inferida a partir do local do backup JKSV selecionado. Quando essa informação não está disponível, o resultado usa a pasta Importado.
+- The game must be set up on Switch 1 using the relevant Ounce2NX instructions.
+- The game must have created an initial save on Switch 1.
+- A JKSV backup of that save must be available as the reference.
+- The Switch 2 save must be exported using a tool that can provide its save files.
+- The exported file structure must be sufficiently compatible with the Switch 1 reference backup.
 
-Copie **somente uma das alternativas** para a pasta /JKSV/<jogo>/ no microSD, conforme o formato de backup utilizado pela sua instalação do JKSV.
+For Pokopia, the source files may be provided by a Fritchii export. Do not assume Fritchii exports saves for every game. Other games require an export method compatible with that specific game.
 
-No console:
+The presence of a game in Ounce2NX is not proof that its save can be exported from Switch 2 or migrated with this tool. Compatibility must be validated with real backups.
 
-1. Abra o JKSV no Switch 1.
-2. Selecione o mesmo usuário do backup de referência.
-3. Entre no jogo correspondente e selecione o backup gerado.
-4. Confirme que existe um backup independente do save atual.
-5. Restaure e aguarde a conclusão.
-6. Abra o jogo e confira o progresso.
+## Before you start
 
-Se o jogo iniciar uma partida nova, não avance nem salve por cima do progresso que deseja recuperar. Feche o jogo e preserve os arquivos originais para análise.
+For each game you want to transfer:
 
-## O que o programa não faz
+1. Set up the game on Switch 1 according to the Ounce2NX project instructions.
+2. Launch the game once so it creates an initial save.
+3. Fully close the game.
+4. Open JKSV and create a backup of that game's save.
+5. Copy the JKSV backup to your computer.
 
-- Não descriptografa, decodifica nem modifica o conteúdo dos arquivos de save.
-- Não transforma um formato de save incompatível em outro formato.
-- Não cria metadados JKSV do zero. É necessário fornecer um backup de referência válido do Switch 1.
-- Não instala jogos, NSPs ou patches, nem acessa NAND ou emuMMC.
-- Não restaura o backup no console. A restauração é feita manualmente pelo JKSV.
-- Não garante compatibilidade apenas porque um jogo aparece na lista do Ounce2NX.
+Use a reference backup from the **same game and Switch 1 user** that will receive the restored save. Never use a reference backup from a different game. Keep an independent copy of any existing progress before restoring.
 
-## Segurança e privacidade
+## Prepare a transfer
 
-- O processamento é local e offline.
-- O programa valida os caminhos encontrados dentro de ZIPs e rejeita caminhos de saída inseguros.
-- Links simbólicos em ZIPs não são aceitos.
-- Há limites de entradas e de tamanho descompactado.
-- Resultados existentes não são sobrescritos.
-- Não publique saves pessoais, metadados JKSV, chaves do console ou dumps de jogos em issues ou pull requests.
+1. Under **Source Save • Switch 2**, select the ZIP archive or extracted folder exported from Switch 2.
+2. Under **Reference Save • Switch 1 / JKSV**, select the ZIP archive or folder containing the JKSV backup for the same game.
+3. Choose an output directory.
+4. Enter a name for the new backup.
+5. Click **Analyze and Prepare Backup**.
+6. Review the application log and SHA-256 report.
 
-## Testes
+There is no game selector. The application searches the Switch 1 reference backup for JKSV metadata and compares relative file paths to identify the matching root in the Switch 2 source.
+
+The operation stops if the JKSV metadata is invalid, the reference backup contains no save files, or the two structures do not match sufficiently. It also stops when multiple source candidates have the same structure but different contents, rather than guessing which save to use.
+
+## Output and restore
+
+The output contains a JKSV-compatible folder backup and an equivalent ZIP archive. When possible, the destination game folder is inferred from the selected reference backup path. If it cannot be determined, the output uses an \`Imported\` folder.
+
+Copy **only one** of the generated alternatives to \`/JKSV/<game>/\` on the SD card, following the backup layout used by your JKSV setup.
+
+On Switch 1:
+
+1. Open JKSV.
+2. Select the same user used for the reference backup.
+3. Open the corresponding game and select the generated backup.
+4. Make sure you have an independent backup of the current save.
+5. Restore the generated backup and wait for the operation to finish.
+6. Launch the game and verify the transferred progress.
+
+If the game starts a new save, do not continue playing or save over the data you want to recover. Close the game and preserve the original files for troubleshooting.
+
+## Limitations
+
+- Does not decrypt, decode, or modify save-file contents.
+- Does not convert incompatible proprietary save formats.
+- Does not create JKSV metadata from scratch. A valid Switch 1 reference backup is required.
+- Does not install games, NSP files, patches, or access NAND/emuMMC.
+- Does not restore backups directly to the console. Restoration is performed manually with JKSV.
+- Does not guarantee compatibility solely because a game appears in the Ounce2NX list.
+
+## Privacy and safety
+
+- All save processing is performed locally.
+- ZIP paths are validated to prevent unsafe paths and directory traversal.
+- Symbolic links inside ZIP archives are rejected.
+- Archive entry-count and uncompressed-size limits are enforced.
+- Existing output files are not overwritten.
+- Do not publish personal save files, JKSV metadata, console keys, or game dumps in issues or pull requests.
+
+## Development and tests
+
+The portable application builds are generated by [GitHub Actions](https://github.com/L0nker/Lonely-Switch-Save-Bridge/actions/workflows/build-app.yml) using PyInstaller. Python is required only to run tests or build the application from source, not to run the packaged application.
+
+Run the automated tests from a Python 3.10+ development environment:
 
 \`\`\`bash
 python -m unittest discover -s tests -v
 python -m compileall -q lonely_switch_save_bridge.py tests
 \`\`\`
 
-O GitHub Actions executa os testes em Windows e Linux com Python 3.10, 3.12 e 3.13.
+The test workflow covers Windows and Linux with Python 3.10, 3.12, and 3.13.
 
-## Estrutura
+## Project structure
 
 \`\`\`text
-.github/workflows/   CI do GitHub Actions
-docs/                Guias de compatibilidade, desenvolvimento e publicação
-tests/               Testes automatizados
-CHANGELOG.md         Histórico de versões
-CONTRIBUTING.md      Guia de contribuição
-SECURITY.md          Política de segurança
-LICENSE              Licença MIT
+.github/workflows/   GitHub Actions test and portable-build workflows
+docs/                Compatibility, development, and publishing guides
+tests/               Automated tests
+CHANGELOG.md         Version history
+CONTRIBUTING.md      Contribution guidelines
+SECURITY.md          Security policy
+LICENSE              MIT license
 lonely_switch_save_bridge.py
 INICIAR-WINDOWS.bat
 iniciar-linux.sh
@@ -171,6 +167,10 @@ pyproject.toml
 requirements.txt
 \`\`\`
 
-## Contribuição e licença
+## Contributing
 
-Consulte CONTRIBUTING.md antes de abrir uma contribuição. O projeto é distribuído sob a licença MIT.
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request.
+
+## License
+
+This project is distributed under the [MIT License](LICENSE).
