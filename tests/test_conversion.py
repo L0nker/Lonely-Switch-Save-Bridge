@@ -87,6 +87,20 @@ class GenericSaveTransferTests(unittest.TestCase):
             with self.assertRaises(ConversionError):
                 read_switch2_source(unrelated, reference)
 
+
+    def test_rejects_ambiguous_reference_saves(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "JKSV" / "Game" / "references.zip"
+            path.parent.mkdir(parents=True)
+            with zipfile.ZipFile(path, "w") as archive:
+                archive.writestr("Backup-A/.nx_save_meta.bin", b"JKSV" + bytes(8))
+                archive.writestr("Backup-A/slot.dat", b"first-user")
+                archive.writestr("Backup-B/.nx_save_meta.bin", b"JKSV" + bytes(8))
+                archive.writestr("Backup-B/slot.dat", b"second-user")
+            with self.assertRaises(ConversionError):
+                read_jksv_reference(path)
+
     def test_refuses_overwrite(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
