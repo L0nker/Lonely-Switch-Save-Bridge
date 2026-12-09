@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lonely-switch-save-bridge"
-version = "1.0.0"
-description = "Organiza saves de Pokopia exportados pelo Fritchii para restauração pelo JKSV."
+version = "1.1.0"
+description = "Prepara transferências de saves do Nintendo Switch 2 para backups JKSV no Switch 1."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
 authors = [{ name = "Lonely Switch Save Bridge contributors" }]
-keywords = ["Nintendo Switch", "save backup", "JKSV", "Pokopia", "Fritchii"]
+keywords = ["Nintendo Switch", "save backup", "JKSV", "Ounce2NX", "save transfer"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Operating System :: Microsoft :: Windows",
