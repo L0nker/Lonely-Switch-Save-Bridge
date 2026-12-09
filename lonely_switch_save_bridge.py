@@ -415,7 +415,7 @@ class App(tk.Tk if tk else object):
         ttk.Label(
             frame,
             text="Qual é a estrutura do seu save?",
-            font=("TkDefaultFont", 11, "bold"),
+            font=("TkDefaultFont", 11, "normal"),
         ).pack(pady=(0, 14))
 
         buttons = ttk.Frame(frame)
@@ -434,6 +434,18 @@ class App(tk.Tk if tk else object):
         ttk.Button(
             buttons, text="Cancelar", command=lambda: choose(None)
         ).pack(side="left", padx=(6, 0))
+
+        # Centraliza a janela em relação à janela principal do aplicativo.
+        dialog.update_idletasks()
+        width = dialog.winfo_reqwidth()
+        height = dialog.winfo_reqheight()
+        parent_x = self.winfo_rootx()
+        parent_y = self.winfo_rooty()
+        parent_width = self.winfo_width()
+        parent_height = self.winfo_height()
+        x = parent_x + (parent_width - width) // 2
+        y = parent_y + (parent_height - height) // 2
+        dialog.geometry(f"{width}x{height}+{max(0, x)}+{max(0, y)}")
 
         dialog.protocol("WM_DELETE_WINDOW", lambda: choose(None))
         dialog.grab_set()
