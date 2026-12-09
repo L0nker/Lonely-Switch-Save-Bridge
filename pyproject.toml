@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lonely-switch-save-bridge"
+version = "1.0.0"
+description = "Organiza saves de Pokopia exportados pelo Fritchii para restauração pelo JKSV."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Lonely Switch Save Bridge contributors" }]
+keywords = ["Nintendo Switch", "save backup", "JKSV", "Pokopia", "Fritchii"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Utilities",
+]
+dependencies = []
+
+[tool.setuptools]
+py-modules = ["lonely_switch_save_bridge"]
