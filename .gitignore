@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+build/
+dist/
+.wheels/
+.coverage
+htmlcov/
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.nx_save_meta.bin
+*.sav
+*.BIN
+JKSV/
+LonelySwitchSaveBridge/
+*-RELATORIO.txt
+*.zip
+*.7z
+*.rar
