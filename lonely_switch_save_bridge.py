@@ -21,7 +21,7 @@ except ImportError:
     filedialog = messagebox = ttk = None
 
 APP_NAME = "Lonely Switch Save Bridge"
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
 MAX_ENTRIES = 50000
 MAX_UNCOMPRESSED = 2 * 1024 * 1024 * 1024
 
@@ -276,50 +276,59 @@ def read_switch2_source(path: Path, reference: MetaSource) -> SaveSource:
 
 
 def build_conversion(source: SaveSource, reference: MetaSource, output: Path, name: str):
+    """Gera somente um ZIP cuja raiz reproduz a estrutura do backup JKSV."""
     output = Path(output).expanduser()
     backup_name = sanitize_name(name)
-    game_folder = sanitize_name(reference.game_folder)
-    base = output / "JKSV" / game_folder
-    folder = base / backup_name
-    archive_path = base / f"{backup_name}.zip"
-    report_path = output / f"{backup_name}-RELATORIO.txt"
+    output.mkdir(parents=True, exist_ok=True)
+    archive_path = output / f"{backup_name}.zip"
 
-    if folder.exists() or archive_path.exists() or report_path.exists():
+    if archive_path.exists():
         raise ConversionError(
-            "Já existe um resultado com esse nome. Escolha outro nome para não sobrescrever backups."
+            "Já existe um ZIP com esse nome. Escolha outro nome para não sobrescrever backups."
         )
 
-    base.mkdir(parents=True, exist_ok=True)
-    folder.mkdir(parents=False, exist_ok=False)
-    (folder / ".nx_save_meta.bin").write_bytes(reference.data)
+    safe_files: dict[str, bytes] = {}
     for relative, data in source.data.items():
         safe_relative = _safe_relative_name(relative)
         if safe_relative is None or _is_metadata(safe_relative):
             raise ConversionError(f"Caminho de save não permitido: {relative}")
-        target = folder.joinpath(*PurePosixPath(safe_relative).parts)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
+        if safe_relative in safe_files:
+            raise ConversionError(f"Caminho duplicado no save de origem: {safe_relative}")
+        safe_files[safe_relative] = data
 
-    with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        archive.write(folder / ".nx_save_meta.bin", ".nx_save_meta.bin")
-        for relative in sorted(source.data):
-            archive.write(folder.joinpath(*PurePosixPath(relative).parts), relative)
+    if not safe_files:
+        raise ConversionError("O save de origem não contém arquivos para empacotar.")
 
-    lines = [
-        f"{APP_NAME} {APP_VERSION}",
-        f"Jogo/pasta de destino inferida do backup Switch 1: {game_folder}",
-        f"Arquivos copiados do Switch 2: {len(source.data)}",
-        f"Arquivos coincidentes com o backup de referência: {source.matched_files}/{source.reference_files}",
-        f"Origem Switch 2: {source.origin}",
-        f"Metadados JKSV Switch 1: {reference.origin}",
-        "",
-        "Os arquivos de save foram copiados sem descriptografia ou alteração de conteúdo.",
-        "SHA-256 dos arquivos de save:",
-    ]
-    lines.extend(f"{digest}  {relative}" for relative, digest in sorted(source.hashes.items()))
-    report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return folder, archive_path, report_path
+    # Registra as pastas explicitamente para que o ZIP tenha a mesma
+    # apresentação de diretórios do arquivo de referência enviado pelo usuário.
+    directory_names: set[str] = set()
+    for relative in safe_files:
+        parts = PurePosixPath(relative).parts[:-1]
+        for index in range(1, len(parts) + 1):
+            directory_names.add("/".join(parts[:index]) + "/")
 
+    try:
+        with zipfile.ZipFile(
+            archive_path, "x", compression=zipfile.ZIP_DEFLATED
+        ) as archive:
+            archive.writestr(".nx_save_meta.bin", reference.data)
+            for directory in sorted(directory_names):
+                archive.writestr(directory, b"")
+            for relative, data in sorted(safe_files.items()):
+                archive.writestr(relative, data)
+
+        with zipfile.ZipFile(archive_path, "r") as archive:
+            corrupt = archive.testzip()
+            if corrupt:
+                raise ConversionError(f"Falha ao validar o ZIP gerado: {corrupt}")
+    except BaseException:
+        try:
+            archive_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
+
+    return archive_path
 
 class App(tk.Tk if tk else object):
     def __init__(self):
@@ -331,7 +340,7 @@ class App(tk.Tk if tk else object):
         self.minsize(720, 600)
         self.source = tk.StringVar()
         self.reference = tk.StringVar()
-        self.output = tk.StringVar(value=str(Path.home() / "LonelySwitchSaveBridge"))
+        self.output = tk.StringVar(value=str(Path.home() / "Downloads"))
         self.name = tk.StringVar(value=f"Save-Transferido-{datetime.now():%Y%m%d-%H%M}")
         self.status = tk.StringVar(value="Selecione os dois saves para começar.")
         self._build()
@@ -353,9 +362,9 @@ class App(tk.Tk if tk else object):
             wraplength=790,
         ).pack(anchor="w", pady=(0, 12))
 
-        self._file_row(root, "1. Save de origem • Switch 2 (ZIP ou pasta)", self.source, self.choose_source)
-        self._file_row(root, "2. Save de referência • Switch 1 / JKSV (ZIP ou pasta)", self.reference, self.choose_reference)
-        self._entry_row(root, "3. Pasta de saída", self.output, self.choose_output)
+        self._file_row(root, "1. Save de origem • Switch 2", self.source, self.choose_source)
+        self._file_row(root, "2. Save de referência • Switch 1 / JKSV", self.reference, self.choose_reference)
+        self._entry_row(root, "3. Pasta de saída (padrão: Downloads)", self.output, self.choose_output)
         self._entry_row(root, "4. Nome do backup", self.name)
 
         ttk.Label(
@@ -394,11 +403,51 @@ class App(tk.Tk if tk else object):
             ttk.Button(row, text="Escolher...", command=callback).pack(side="left", padx=6)
 
     def _choose_container(self, title: str):
-        choice = messagebox.askyesnocancel(title, "Selecionar ZIP? Sim = ZIP; Não = pasta extraída.")
-        if choice is None:
-            return None
-        return filedialog.askopenfilename(filetypes=[("Arquivo ZIP", "*.zip")]) if choice else filedialog.askdirectory()
+        """Pergunta o tipo de origem antes de abrir o seletor correspondente."""
+        dialog = tk.Toplevel(self)
+        dialog.title(title)
+        dialog.transient(self)
+        dialog.resizable(False, False)
+        selected_type = {"value": None}
 
+        frame = ttk.Frame(dialog, padding=18)
+        frame.pack(fill="both", expand=True)
+        ttk.Label(
+            frame,
+            text="Qual é a estrutura do seu save?",
+            font=("TkDefaultFont", 11, "bold"),
+        ).pack(pady=(0, 14))
+
+        buttons = ttk.Frame(frame)
+        buttons.pack(fill="x")
+
+        def choose(value):
+            selected_type["value"] = value
+            dialog.destroy()
+
+        ttk.Button(
+            buttons, text="Arquivo .ZIP", command=lambda: choose("zip")
+        ).pack(side="left", padx=(0, 6))
+        ttk.Button(
+            buttons, text="Pasta", command=lambda: choose("folder")
+        ).pack(side="left", padx=6)
+        ttk.Button(
+            buttons, text="Cancelar", command=lambda: choose(None)
+        ).pack(side="left", padx=(6, 0))
+
+        dialog.protocol("WM_DELETE_WINDOW", lambda: choose(None))
+        dialog.grab_set()
+        dialog.wait_window()
+
+        if selected_type["value"] == "zip":
+            return filedialog.askopenfilename(
+                parent=self,
+                title=title,
+                filetypes=[("Arquivo ZIP", "*.zip"), ("Todos os arquivos", "*.*")],
+            )
+        if selected_type["value"] == "folder":
+            return filedialog.askdirectory(parent=self, title=title)
+        return None
     def choose_source(self):
         selected = self._choose_container("Save do Switch 2")
         if selected:
@@ -441,16 +490,14 @@ class App(tk.Tk if tk else object):
             self.log_line(f"Arquivos de origem: {len(source.data)}")
             self.log_line(f"Arquivos coincidentes: {source.matched_files}/{source.reference_files}")
 
-            folder, zipped, report = build_conversion(source, reference, Path(self.output.get()), self.name.get())
-            self.log_line("BACKUP PREPARADO")
-            self.log_line(f"Pasta: {folder}")
-            self.log_line(f"ZIP: {zipped}")
-            self.log_line(f"Relatório: {report}")
-            self.status.set("Concluído. Copie somente uma alternativa para /JKSV/<jogo>/ no microSD.")
+            zipped = build_conversion(source, reference, Path(self.output.get()), self.name.get())
+            self.log_line("ZIP PREPARADO E VALIDADO")
+            self.log_line(f"Arquivo: {zipped}")
+            self.status.set("Concluído. O ZIP está pronto para ser copiado para o microSD.")
             messagebox.showinfo(
                 APP_NAME,
-                f"Backup preparado!\n\n{folder}\n\n{zipped}\n\n"
-                "Copie somente uma alternativa para /JKSV/<jogo>/ no microSD e restaure pelo JKSV.",
+                f"ZIP preparado com sucesso!\n\n{zipped}\n\n"
+                "Copie o arquivo para o local de backup do jogo no microSD e restaure pelo JKSV.",
             )
         except (ConversionError, OSError, zipfile.BadZipFile) as exc:
             self.status.set("Não foi possível preparar o backup.")
