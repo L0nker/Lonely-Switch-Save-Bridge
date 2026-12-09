@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.0] - 2026-12-09
+
+### Alterado
+- Pasta de saída padrão definida como Downloads.
+- Seleção de save agora pergunta explicitamente se a origem é um arquivo ZIP ou uma pasta, com opção para cancelar.
+- Geração simplificada para produzir somente um arquivo ZIP, com os metadados JKSV e os arquivos do save diretamente na raiz.
+- Removida a geração de pasta extraída e de relatório separado.
+
+### Testes
+- Atualizados os testes para validar a estrutura interna do ZIP e a ausência de saídas adicionais.
+
 Todas as mudanças relevantes serão documentadas aqui.
 
 ## [1.1.0] - 2026-12-09
