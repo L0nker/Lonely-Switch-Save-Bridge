@@ -46,15 +46,15 @@ O Lonely Switch Save Bridge não mantém uma lista fixa de jogos nem exige sele�
 
 No Pokopia, o fluxo de origem pode usar um ZIP ou pasta exportada pelo Fritchii. Para outros jogos, use uma ferramenta de exportação compatível com o respectivo jogo. O Fritchii não deve ser presumido como exportador universal.
 
-## Requisitos
+## Requisitos para quem vai usar
 
-- Windows 10/11 ou Linux com ambiente gráfico.
-- Python 3.10 ou superior.
-- Tkinter.
+- Windows 10/11 ou Linux x86_64 com ambiente gráfico.
 - Save exportado do Switch 2 em ZIP ou pasta.
 - Backup de referência do mesmo jogo, criado pelo JKSV no Switch 1.
 
-O programa usa apenas a biblioteca padrão do Python.
+**Não é necessário instalar Python, Tkinter ou bibliotecas adicionais.** Baixe a versão pronta para seu sistema na página de [Releases](https://github.com/L0nker/Lonely-Switch-Save-Bridge/releases). Os executáveis incluem o runtime e os componentes necessários do aplicativo.
+
+O pacote Linux é produzido como AppImage para x86_64. Como qualquer aplicativo gráfico Linux, ele ainda depende das bibliotecas gráficas básicas disponibilizadas pelo sistema.
 
 ## Preparar o Switch 1
 
