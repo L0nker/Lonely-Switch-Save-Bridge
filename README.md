@@ -1,7 +1,5 @@
 # Lonely Switch Save Bridge
 
-**A portable desktop utility for preparing Nintendo Switch 2 save data for restoration on Nintendo Switch 1 through JKSV.**
-
 Lonely Switch Save Bridge compares a save exported from Nintendo Switch 2 with a JKSV reference backup created on Nintendo Switch 1. It automatically detects the matching file structure, reuses the Switch 1 JKSV metadata, and prepares a new backup containing the Switch 2 save files.
 
 **No game selection is required.** Select the source save and the JKSV reference backup for the same game. The application handles the structure matching automatically.
