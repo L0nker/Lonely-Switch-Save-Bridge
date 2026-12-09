@@ -17,9 +17,9 @@ Lonely Switch Save Bridge compares a save exported from Nintendo Switch 2 with a
 - Detects the source save root by comparing relative file paths.
 - Copies source save files without changing their contents.
 - Reuses the JKSV metadata from the Switch 1 reference backup.
-- Creates both a JKSV folder backup and an equivalent ZIP archive.
-- Generates a SHA-256 integrity report.
-- Infers the destination game folder from the selected JKSV backup location when possible.
+- Creates only one ZIP archive, with `.nx_save_meta.bin` and the save folders/files directly at the archive root.
+- Uses the user's `Downloads` folder as the default output location.
+- Preserves the save's relative folder structure inside the ZIP.
 - Processes save data locally. No save files are uploaded to a server.
 
 ## Portable downloads
@@ -91,12 +91,12 @@ Use a reference backup from the **same game and Switch 1 user** that will receiv
 
 ## Prepare a transfer
 
-1. Under **Source Save • Switch 2**, select the ZIP archive or extracted folder exported from Switch 2.
-2. Under **Reference Save • Switch 1 / JKSV**, select the ZIP archive or folder containing the JKSV backup for the same game.
-3. Choose an output directory.
-4. Enter a name for the new backup.
+1. Under **Source Save • Switch 2**, click **Select** and choose whether the save is a ZIP archive or an extracted folder. Cancel closes the selection without changing it.
+2. Under **Reference Save • Switch 1 / JKSV**, make the same ZIP-or-folder selection for the reference backup.
+3. The output directory starts at your user's **Downloads** folder. You can change it when needed.
+4. Enter a name for the ZIP file.
 5. Click **Analyze and Prepare Backup**.
-6. Review the application log and SHA-256 report.
+6. The application creates and validates one ZIP file. No extracted folder or separate report is generated.
 
 There is no game selector. The application searches the Switch 1 reference backup for JKSV metadata and compares relative file paths to identify the matching root in the Switch 2 source.
 
@@ -104,9 +104,9 @@ The operation stops if the JKSV metadata is invalid, the reference backup contai
 
 ## Output and restore
 
-The output contains a JKSV-compatible folder backup and an equivalent ZIP archive. When possible, the destination game folder is inferred from the selected reference backup path. If it cannot be determined, the output uses an \`Imported\` folder.
+The output is a single ZIP file saved in the selected output directory (by default, **Downloads**). Its root contains `.nx_save_meta.bin` and the save's folders/files directly, matching the layout of the sample JKSV backup archive. It does not add an extra `JKSV/<game>/<backup>` wrapper inside the ZIP.
 
-Copy **only one** of the generated alternatives to \`/JKSV/<game>/\` on the SD card, following the backup layout used by your JKSV setup.
+Extract the ZIP contents into a new backup folder under `/JKSV/<game>/<backup-name>/` on the SD card. The extracted folder should contain `.nx_save_meta.bin` alongside the save folders, such as `B00`, `G00`, and `S00` when those are part of the save.
 
 On Switch 1:
 
