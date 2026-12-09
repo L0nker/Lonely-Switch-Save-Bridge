@@ -4,15 +4,38 @@
 
 - Python 3.10+
 - Tkinter para a interface gráfica
-- Nenhuma dependência Python de terceiros
+- PyInstaller para gerar executáveis independentes
+- Nenhuma dependência Python de terceiros em tempo de execução
 
-## Executar
+## Executar pelo código-fonte
 
 \`\`\`bash
 python lonely_switch_save_bridge.py
 \`\`\`
 
 No Linux, se Tkinter estiver ausente, instale-o pela distribuição, por exemplo: sudo apt install python3-tk.
+
+## Gerar executável localmente
+
+Instale o empacotador no ambiente de desenvolvimento:
+
+\`\`\`bash
+python -m pip install pyinstaller
+\`\`\`
+
+Windows:
+
+\`\`\`powershell
+pyinstaller --noconfirm --clean --onefile --windowed --name LonelySwitchSaveBridge lonely_switch_save_bridge.py
+\`\`\`
+
+Linux (gera uma pasta portátil; para o AppImage final, use o workflow do GitHub Actions):
+
+\`\`\`bash
+pyinstaller --noconfirm --clean --windowed --name LonelySwitchSaveBridge lonely_switch_save_bridge.py
+\`\`\`
+
+Os arquivos são gerados na pasta \`dist/\`. O build precisa ser feito no sistema operacional de destino: PyInstaller não é um compilador cross-platform.
 
 ## Testar
 
