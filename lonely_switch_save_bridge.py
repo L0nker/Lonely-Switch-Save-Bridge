@@ -189,7 +189,7 @@ def read_jksv_reference(path: Path) -> MetaSource:
     best_count = len(candidates[0][2])
     best = [item for item in candidates if len(item[2]) == best_count]
     if len(best) > 1:
-        signatures = {(item[1], tuple(sorted(item[2]))) for item in best}
+        signatures = {(item[1], tuple(sorted(item[2].items()))) for item in best}
         if len(signatures) > 1:
             raise ConversionError(
                 "O backup selecionado contém mais de um save JKSV possível. "
