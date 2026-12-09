@@ -46,19 +46,20 @@ class GenericSaveTransferTests(unittest.TestCase):
 
             self.assertEqual(reference.game_folder, "MarioTennis")
             self.assertEqual(source.matched_files, 3)
-            folder, archive, report = build_conversion(
-                source, reference, root / "out", "Save-Transferido"
-            )
+            archive = build_conversion(source, reference, root / "out", "Save-Transferido")
 
-            self.assertEqual((folder / ".nx_save_meta.bin").read_bytes(), meta)
-            for name, data in payload.items():
-                self.assertEqual((folder / name).read_bytes(), data)
+            self.assertEqual(archive, root / "out" / "Save-Transferido.zip")
             with zipfile.ZipFile(archive) as zipped:
                 self.assertEqual(zipped.read(".nx_save_meta.bin"), meta)
                 for name, data in payload.items():
                     self.assertEqual(zipped.read(name), data)
-            self.assertEqual(folder.parent, root / "out" / "JKSV" / "MarioTennis")
-            self.assertTrue(report.exists())
+                self.assertIn("slot/", zipped.namelist())
+                self.assertIn("slot/settings/", zipped.namelist())
+                self.assertNotIn("JKSV/MarioTennis/", zipped.namelist())
+            self.assertEqual(
+                sorted(path.name for path in (root / "out").iterdir()),
+                ["Save-Transferido.zip"],
+            )
 
     def test_rejects_reference_without_jksv_metadata(self):
         with tempfile.TemporaryDirectory() as tmp:
