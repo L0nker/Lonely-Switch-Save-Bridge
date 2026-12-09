@@ -52,7 +52,7 @@ No Pokopia, o fluxo de origem pode usar um ZIP ou pasta exportada pelo Fritchii.
 - Save exportado do Switch 2 em ZIP ou pasta.
 - Backup de referência do mesmo jogo, criado pelo JKSV no Switch 1.
 
-**Não é necessário instalar Python, Tkinter ou bibliotecas adicionais.** Baixe a versão pronta para seu sistema na página de [Releases](https://github.com/L0nker/Lonely-Switch-Save-Bridge/releases). Os executáveis incluem o runtime e os componentes necessários do aplicativo.
+**Não é necessário instalar Python ou Tkinter.** Baixe o pacote pronto na página de [Aplicativo portátil](https://github.com/L0nker/Lonely-Switch-Save-Bridge/actions/workflows/build-app.yml), abra a execução mais recente concluída com sucesso e escolha o artefato do seu sistema na seção **Artifacts**. Os pacotes incluem o runtime e os componentes necessários do aplicativo.
 
 O pacote Linux é produzido como AppImage para x86_64. Como qualquer aplicativo gráfico Linux, ele ainda depende das bibliotecas gráficas básicas disponibilizadas pelo sistema.
 
