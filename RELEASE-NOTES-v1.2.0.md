@@ -1,62 +1,62 @@
 # 🚀 Lonely Switch Save Bridge v1.2.0
 
-**Data:** 09/12/2026  
-**Plataforma:** Windows 10/11 (x64) e Linux (x86_64)
+**Date:** December 9, 2026  
+**Platforms:** Windows 10/11 (x64) and Linux (x86_64)
 
-Uma atualização focada em simplificar a seleção dos saves e deixar o arquivo final pronto para ser organizado no cartão SD e restaurado pelo JKSV.
+This update focuses on simplifying save selection and preparing the output archive for placement on the SD card and restoration with JKSV.
 
-## ✨ Novidades
+## ✨ What's New
 
-- 📂 **Downloads como destino padrão:** os arquivos gerados agora são salvos inicialmente na pasta `Downloads` do usuário.
-- 🧭 **Seleção guiada do formato:** ao clicar em **Selecionar** para qualquer um dos dois saves, o aplicativo pergunta qual é a estrutura do arquivo.
-- 🗂️ **Opções de seleção:** a janela oferece os botões **.zip**, **Pasta** e **Cancelar**.
-- 📦 **Um único arquivo de saída:** o aplicativo agora gera somente um ZIP, sem criar uma pasta extraída ou um relatório separado.
-- 🎮 **Estrutura JKSV direta:** o ZIP contém `.nx_save_meta.bin` e as pastas/arquivos do save diretamente na raiz, sem adicionar uma camada `JKSV/<jogo>/<backup>` dentro do arquivo.
+- 📂 **Downloads as the default output folder:** generated files are saved to the user's `Downloads` folder by default.
+- 🧭 **Guided format selection:** clicking **Select** for either save prompts the user to choose the save's structure.
+- 🗂️ **Selection options:** the dialog provides **.zip**, **Folder**, and **Cancel** buttons.
+- 📦 **Single output file:** the application now generates only one ZIP archive, without creating an extracted folder or a separate report.
+- 🎮 **Direct JKSV structure:** the ZIP contains `.nx_save_meta.bin` and the save folders/files directly at its root, without adding a `JKSV/<game>/<backup>` directory layer inside the archive.
 
-## 🎨 Melhorias na interface
+## 🎨 Interface Improvements
 
-- 🪟 Janela de escolha do formato centralizada em relação à janela principal do aplicativo.
-- ✍️ Texto da pergunta exibido sem negrito.
-- ✅ A opção **Cancelar** fecha a seleção sem alterar o caminho já escolhido.
+- 🪟 The format selection dialog is centered relative to the main application window.
+- ✍️ The question text is displayed without bold formatting.
+- ✅ **Cancel** closes the selection dialog without changing the currently selected path.
 
-## 🧰 Como funciona a saída
+## 🧰 Output Workflow
 
-1. Selecione o save de origem do Nintendo Switch 2.
-2. Escolha se ele está em um arquivo `.zip` ou em uma pasta.
-3. Selecione o backup de referência do Nintendo Switch 1 criado pelo JKSV.
-4. Informe o nome do arquivo e, quando necessário, escolha outra pasta de saída.
-5. Clique em **Analisar e preparar backup**.
+1. Select the Nintendo Switch 2 source save.
+2. Choose whether it is a `.zip` file or a folder.
+3. Select the Nintendo Switch 1 reference backup created with JKSV.
+4. Enter an output filename and, if needed, choose a different output folder.
+5. Click **Analyze and Prepare Backup**.
 
-O resultado será um único arquivo `.zip` na pasta de saída. Ao extrair no cartão SD, coloque o conteúdo dentro de uma nova pasta de backup do jogo em `/JKSV/<jogo>/<nome-do-backup>/`, mantendo `.nx_save_meta.bin` junto às pastas e arquivos do save.
+The result is a single `.zip` file in the selected output folder. When extracting it on the SD card, place its contents inside a new game backup folder at `/JKSV/<game>/<backup-name>/`, keeping `.nx_save_meta.bin` alongside the save folders and files.
 
-## 💻 Downloads portáteis
+## 💻 Portable Downloads
 
-Não é necessário instalar Python para executar os aplicativos.
+Python does not need to be installed to run either application.
 
-| Sistema | Pacote | Download |
+| Platform | Package | Download |
 |---|---|---|
-| 🪟 Windows | `LonelySwitchSaveBridge.exe` | [Baixar pacote Windows](https://github.com/L0nker/Lonely-Switch-Save-Bridge/actions/runs/48344599271) |
-| 🐧 Linux | AppImage e alternativa `.tar.gz` | [Baixar pacote Linux](https://github.com/L0nker/Lonely-Switch-Save-Bridge/actions/runs/48344599271) |
+| 🪟 Windows | `LonelySwitchSaveBridge.exe` | [Download Windows package](https://github.com/L0nker/Lonely-Switch-Save-Bridge/actions/runs/48344599271) |
+| 🐧 Linux | AppImage and `.tar.gz` alternative | [Download Linux package](https://github.com/L0nker/Lonely-Switch-Save-Bridge/actions/runs/48344599271) |
 
-Abra a execução do GitHub Actions e baixe o pacote correspondente na seção **Artifacts**. Os artifacts desta execução são temporários e estão programados para expirar em **08/01/2027**.
+Open the GitHub Actions run and download the appropriate package from the **Artifacts** section. These artifacts are temporary and are scheduled to expire on **January 8, 2027**.
 
-## 🧪 Validação
+## 🧪 Validation
 
-- ✅ Testes automatizados aprovados em Windows e Ubuntu.
-- ✅ Matriz aprovada com Python 3.10, 3.12 e 3.13.
-- ✅ Aplicativo portátil Windows (.exe) compilado com sucesso.
-- ✅ Aplicativo portátil Linux (AppImage e .tar.gz) compilado com sucesso.
+- ✅ Automated tests passed on Windows and Ubuntu.
+- ✅ Test matrix passed with Python 3.10, 3.12, and 3.13.
+- ✅ Windows portable application (.exe) built successfully.
+- ✅ Linux portable application (AppImage and .tar.gz) built successfully.
 
-## ⚠️ Observações importantes
+## ⚠️ Important Notes
 
-- É necessário fornecer um backup de referência JKSV válido do mesmo jogo no Switch 1.
-- O aplicativo compara a estrutura dos arquivos e reutiliza os metadados JKSV da referência.
-- O conteúdo dos arquivos de save é copiado sem descriptografia ou conversão de formatos proprietários.
-- A presença de um jogo no Ounce2NX não garante, por si só, que o save possa ser exportado ou transferido.
+- A valid JKSV reference backup from the same game on Switch 1 is required.
+- The application compares file structures and reuses the JKSV metadata from the reference backup.
+- Save file contents are copied without decryption or conversion of proprietary formats.
+- A game's presence in the Ounce2NX list does not, by itself, guarantee that its save can be exported or transferred.
 
 ## 🔖 Build
 
-- **Versão:** `1.2.0`
+- **Version:** `1.2.0`
 - **Commit:** [`1ace65c`](https://github.com/L0nker/Lonely-Switch-Save-Bridge/commit/1ace65ca9e2fa28a5af0ad524fcb908f8cfdda1d)
-- **Testes:** [Execução aprovada](https://github.com/L0nker/Lonely-Switch-Save-Bridge/actions/runs/48344599183)
-- **Builds:** [Execução aprovada](https://github.com/L0nker/Lonely-Switch-Save-Bridge/actions/runs/48344599271)
+- **Tests:** [Successful run](https://github.com/L0nker/Lonely-Switch-Save-Bridge/actions/runs/48344599183)
+- **Builds:** [Successful run](https://github.com/L0nker/Lonely-Switch-Save-Bridge/actions/runs/48344599271)
