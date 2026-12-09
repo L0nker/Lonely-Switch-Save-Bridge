@@ -233,6 +233,12 @@ def _candidate_roots(files: dict[str, bytes], reference_paths: set[str]):
         ratio = matched / denominator if denominator else 0.0
         if matched:
             signature = tuple(sorted(relative_files))
+            previous = candidates.get(signature)
+            if previous and previous[0] != relative_files:
+                raise ConversionError(
+                    "O arquivo contém mais de um save candidato com a mesma estrutura, mas dados diferentes. "
+                    "Exporte somente o perfil de usuário desejado."
+                )
             candidates.setdefault(signature, (relative_files, matched, ratio, prefix))
     return list(candidates.values())
 
