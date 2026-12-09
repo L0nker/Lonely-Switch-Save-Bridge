@@ -426,7 +426,7 @@ class App(tk.Tk if tk else object):
             dialog.destroy()
 
         ttk.Button(
-            buttons, text="Arquivo .ZIP", command=lambda: choose("zip")
+            buttons, text=".zip", command=lambda: choose("zip")
         ).pack(side="left", padx=(0, 6))
         ttk.Button(
             buttons, text="Pasta", command=lambda: choose("folder")
